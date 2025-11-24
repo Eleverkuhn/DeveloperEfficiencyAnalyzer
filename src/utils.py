@@ -43,3 +43,8 @@ class FileCopier:
             self.original_file.suffix
         ]
         return test_file_name_parts
+
+
+def get_all_files() -> list[str]:
+    files = [file.name for file in config.FILES_DIR.iterdir() if file.is_file()]
+    return files
