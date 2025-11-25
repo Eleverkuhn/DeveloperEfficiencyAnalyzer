@@ -3,7 +3,6 @@ The module provides various utilities (mostly for test purposes)
 """
 
 import shutil
-
 from pathlib import Path
 
 import config
@@ -11,11 +10,15 @@ import config
 type TestCopy = Path | str
 
 
-class FileCopier:
-    def __init__(self, original_file: Path) -> None:
-        self.original_file = original_file
-        self.dir = config.FILES_DIR
-        self.prefix = "copy_"
+class BaseFileUtility:
+    def __init__(self, file: Path) -> None:
+        self.file = file
+
+
+class FileCopier(BaseFileUtility):
+    source_dir = config.FILES_DIR
+    output_dir = config.TEST_DATA_DIR
+    prefix = "copy_"
 
     def create_test_file(self) -> TestCopy:
         """
@@ -23,13 +26,13 @@ class FileCopier:
         original data was damaged during the tests
         """
         test_file = shutil.copy(
-            self.original_file,
+            self.file,
             self._construct_path_of_copy_file()
         )
         return test_file
 
     def _construct_path_of_copy_file(self) -> Path:
-        path = self.dir.joinpath(self._construct_copy_file_name())
+        path = self.output_dir.joinpath(self._construct_copy_file_name())
         return path
 
     def _construct_copy_file_name(self) -> str:
@@ -39,8 +42,8 @@ class FileCopier:
     def _construct_parts_of_copy_file_name(self) -> list[str]:
         test_file_name_parts = [
             self.prefix,
-            self.original_file.stem,
-            self.original_file.suffix
+            self.file.stem,
+            self.file.suffix
         ]
         return test_file_name_parts
 
