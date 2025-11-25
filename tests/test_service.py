@@ -1,10 +1,16 @@
+import os
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from utils import BaseTest
-from service.analyzer import Report, ReportData, PerformanceCalculator
+from logger.setup import LoggingConfig
+import config
+from utils import BaseTest, FileCopier
+from service.report import Report
+from service.analyzer import (
+    ReportData, EfficiencyAnalyzer, PerformanceCalculator
+)
 
 
 @pytest.fixture
@@ -57,10 +63,54 @@ def mean_precision_wrong_results() -> list[Decimal]:
     return wrong_results
 
 
-class TestReport(BaseTest):
+@pytest.fixture
+def test_data() -> list[Path]:  # REF: merge this with alike method in utils.py
+    files = [
+        FileCopier(file).create_test_file()
+        for file
+        in config.FILES_DIR.iterdir()
+        if file.is_file()
+    ]
+    yield files
+    for file in files:
+        os.remove(file)
+
+
+@pytest.fixture
+def report_exec_expected_result() -> ReportData:
+    expected_result = {
+        "Mobile Developer": PerformanceCalculator(Decimal("9.2"), 2),
+        "Backend Developer": PerformanceCalculator(Decimal("14.5"), 3),
+        "DevOps Engineer": PerformanceCalculator(Decimal("9.6"), 2),
+        "Frontend Developer": PerformanceCalculator(Decimal("9.3"), 2),
+        "Data Engineer": PerformanceCalculator(Decimal("4.7"), 1),
+        "QA Engineer": PerformanceCalculator(Decimal("9.0"), 2),
+        "Data Scientist": PerformanceCalculator(Decimal("9.3"), 2),
+        "Fullstack Developer": PerformanceCalculator(Decimal("4.7"), 1)
+    }
+    return expected_result
+
+
+class TestReport:
+    def test_exec(
+            self,
+            test_data: list[Path],
+            report_exec_expected_result: ReportData
+    ) -> None:
+        report = Report(test_data, "performance")
+        report_data = report.exec()
+        for key in report_exec_expected_result.keys():
+            result = report_data[key]
+            expected = report_exec_expected_result[key]
+            assert result.performance_score == expected.performance_score
+            assert result.occurrence == expected.occurrence
+        LoggingConfig().logger.debug(report_data)
+
+
+class TestEfficiencyAnalyzer(BaseTest):
     @pytest.fixture(autouse=True)
     def setup(self, report_data: ReportData) -> None:
-        self.report = Report(report_data)
+        self.report = EfficiencyAnalyzer(report_data)
 
     def test_exec_output_matches_expected_result(
             self, expected_result: dict[str, Decimal]
@@ -73,7 +123,7 @@ class TestReport(BaseTest):
             calculate_mean_test_data: ReportData,
             calculate_mean_expected_result: dict[str, Decimal]
     ) -> None:
-        report = Report(calculate_mean_test_data)
+        report = EfficiencyAnalyzer(calculate_mean_test_data)
         report.calculate_mean()
         assert report.report_data == calculate_mean_expected_result
 
