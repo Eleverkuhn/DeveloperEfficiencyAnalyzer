@@ -3,7 +3,7 @@ from decimal import Decimal, ROUND_HALF_UP
 type ReportData = dict[str, PerformanceCalculator]
 
 
-class Report:
+class EfficiencyAnalyzer:
     def __init__(self, report_data: ReportData) -> None:
         self.report_data = report_data
 
@@ -37,7 +37,7 @@ class PerformanceCalculator:
 
     def __repr__(self) -> str:
         repr = (
-            f"EfficiencyAnalyzer"
+            f"PerformanceCalculator"
             f"(performance_score={self.performance_score},"
             f"occurrence={self.occurrence})"
         )
