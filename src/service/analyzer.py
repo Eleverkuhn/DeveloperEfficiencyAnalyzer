@@ -1,6 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 
-type ReportData = dict[str, EfficiencyAnalyzer]
+type ReportData = dict[str, PerformanceCalculator]
 
 
 class Report:
@@ -28,7 +28,7 @@ class Report:
         self.report_data = dict(sorting)
 
 
-class EfficiencyAnalyzer:
+class PerformanceCalculator:
     precision = Decimal("0.01")
 
     def __init__(self, performance_score: Decimal, occurrence: int = 1) -> None:

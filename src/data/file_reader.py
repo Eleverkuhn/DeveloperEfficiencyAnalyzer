@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import override
 
 from utils import BaseFileUtility
-from service.analyzer import EfficiencyAnalyzer, ReportData
+from service.analyzer import PerformanceCalculator, ReportData
 
 
 class CSVReader(BaseFileUtility):
@@ -27,7 +27,7 @@ class CSVReader(BaseFileUtility):
 class ReportDataConstructor:
     def __init__(self, dict_reader: csv.DictReader) -> None:
         self.dict_reader = dict_reader
-        self.service = EfficiencyAnalyzer
+        self.service = PerformanceCalculator
         self.content = {}
 
     def exec(self) -> ReportData:
@@ -50,7 +50,7 @@ class ReportDataSeeder:
         entry = self.constructor.content.get(self.file_row["position"])
         self.check_entry_exists(entry)
 
-    def check_entry_exists(self, entry: EfficiencyAnalyzer | None) -> None:
+    def check_entry_exists(self, entry: PerformanceCalculator | None) -> None:
         if entry:
             self.update_entry()
         else:
@@ -63,7 +63,7 @@ class ReportDataSeeder:
 
     def add_entry(self) -> None:
         performance_score = self.convert_to_decimal(self.file_row["performance"])
-        self.constructor.content[self.file_row["position"]] = EfficiencyAnalyzer(
+        self.constructor.content[self.file_row["position"]] = PerformanceCalculator(
             performance_score
         )
 

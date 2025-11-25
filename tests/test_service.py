@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from utils import BaseTest
-from service.analyzer import Report, ReportData, EfficiencyAnalyzer
+from service.analyzer import Report, ReportData, PerformanceCalculator
 
 
 @pytest.fixture
@@ -34,9 +34,9 @@ def expected_result(test_file: Path) -> dict[str, Decimal]:
 @pytest.fixture
 def calculate_mean_test_data() -> ReportData:
     test_data = {
-        "1": EfficiencyAnalyzer(Decimal("5.0"), 5),
-        "2": EfficiencyAnalyzer(Decimal("10.4"), 3),
-        "3": EfficiencyAnalyzer(Decimal("3.9"), 2)
+        "1": PerformanceCalculator(Decimal("5.0"), 5),
+        "2": PerformanceCalculator(Decimal("10.4"), 3),
+        "3": PerformanceCalculator(Decimal("3.9"), 2)
     }
     return test_data
 
@@ -78,7 +78,7 @@ class TestReport(BaseTest):
         assert report.report_data == calculate_mean_expected_result
 
 
-class TestEfficiencyAnalyzer:
+class TestPerformanceCalculator:
     def test_mean_precision(
             self,
             calculate_mean_test_data: dict[str, Decimal],
