@@ -4,9 +4,7 @@ from pathlib import Path
 from typing import override
 
 from utils import BaseFileUtility
-from service.analyzer import EfficiencyAnalyzer
-
-type ReportData = dict[str, EfficiencyAnalyzer]
+from service.analyzer import EfficiencyAnalyzer, ReportData
 
 
 class CSVReader(BaseFileUtility):
