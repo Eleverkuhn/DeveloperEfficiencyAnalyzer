@@ -5,6 +5,8 @@ The module provides various utilities (mostly for test purposes)
 import shutil
 from pathlib import Path
 
+import pytest
+
 import config
 
 type TestCopy = Path | str
@@ -51,3 +53,9 @@ class FileCopier(BaseFileUtility):
 def get_all_files() -> list[str]:
     files = [file.name for file in config.FILES_DIR.iterdir() if file.is_file()]
     return files
+
+
+@pytest.mark.parametrize("original_file", get_all_files(), indirect=True)
+@pytest.mark.usefixtures("original_file")
+class BaseTest:
+    pass

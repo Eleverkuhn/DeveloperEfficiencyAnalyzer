@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from utils import TestCopy, get_all_files
+from utils import TestCopy, BaseTest
 from service.analyzer import ReportData
 from data.file_reader import ReportDataConstructor
 
@@ -15,15 +15,12 @@ def csv_content(test_file: Path) -> list[dict]:
         return list(dict_reader)
 
 
-@pytest.mark.parametrize("original_file", get_all_files(), indirect=True)
-@pytest.mark.usefixtures("original_file")
-def test_file_exists(test_file: TestCopy) -> None:
-    assert test_file.exists()
+class TestSetup(BaseTest):
+    def test_file_exists(self, test_file: TestCopy) -> None:
+        assert test_file.exists()
 
 
-class TestReportDataConstructor:
-    @pytest.mark.parametrize("original_file", get_all_files(), indirect=True)
-    @pytest.mark.usefixtures("original_file", "test_file")
+class TestReportDataConstructor(BaseTest):
     def test_exec_output_matches_expected_result_for_single_file(
             self, csv_content: list[dict], report_data: ReportData
     ) -> None:
