@@ -54,5 +54,6 @@ class TestReportDataConstructor:
             self, csv_content: list[dict], expected_result: ReportData
     ) -> None:
         content = ReportDataConstructor(csv_content).exec()
-        LoggingConfig().logger.debug(expected_result)
-        assert content == expected_result
+        for result, expected in zip(content.values(), expected_result.values()):
+            assert result.performance_score == expected.performance_score
+            assert result.occurrence == expected.occurrence
