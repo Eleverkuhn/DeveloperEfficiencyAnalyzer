@@ -7,7 +7,7 @@ import pytest
 from logger.setup import LoggingConfig
 import config
 from utils import BaseTest, FileCopier
-from service.report import Report
+from service.report import ReportService, ReportContent
 from service.analyzer import (
     ReportData, EfficiencyAnalyzer, PerformanceCalculator
 )
@@ -77,7 +77,7 @@ def test_data() -> list[Path]:  # REF: merge this with alike method in utils.py
 
 
 @pytest.fixture
-def report_exec_expected_result() -> ReportData:
+def construct_data_expected_result() -> ReportData:
     expected_result = {
         "Mobile Developer": PerformanceCalculator(Decimal("9.2"), 2),
         "Backend Developer": PerformanceCalculator(Decimal("14.5"), 3),
@@ -91,20 +91,45 @@ def report_exec_expected_result() -> ReportData:
     return expected_result
 
 
+@pytest.fixture
+def exec_expected_result() -> ReportContent:
+    expected_result = {
+        "Mobile Developer": Decimal("4.60"),
+        "Backend Developer": Decimal("4.83"),
+        "DevOps Engineer": Decimal("4.8"),
+        "Frontend Developer": Decimal("4.65"),
+        "Data Engineer": Decimal("4.7"),
+        "QA Engineer": Decimal("4.50"),
+        "Data Scientist": Decimal("4.65"),
+        "Fullstack Developer": Decimal("4.7")
+    }
+    return expected_result
+
+
 class TestReport:
-    def test_exec(
+    @pytest.fixture(autouse=True)
+    def setup(self, test_data: list[Path]) -> None:
+        self.report_service = ReportService(test_data, "performance")
+
+    def test_exec_creates_report_object_with_valid_content(
             self,
-            test_data: list[Path],
-            report_exec_expected_result: ReportData
+            exec_expected_result: ReportContent
     ) -> None:
-        report = Report(test_data, "performance")
-        report_data = report.exec()
-        for key in report_exec_expected_result.keys():
-            result = report_data[key]
-            expected = report_exec_expected_result[key]
+        report = self.report_service.exec()
+        assert report.content == exec_expected_result
+        LoggingConfig().logger.debug(report.content)
+
+    def test_construct_data_constructs_valid_report_content_for_multiple_files(
+            self,
+            construct_data_expected_result: ReportData
+    ) -> None:
+        self.report_service.consturct_data()
+        for key in construct_data_expected_result.keys():
+            result = self.report_service.report_data[key]
+            expected = construct_data_expected_result[key]
             assert result.performance_score == expected.performance_score
             assert result.occurrence == expected.occurrence
-        LoggingConfig().logger.debug(report_data)
+        LoggingConfig().logger.debug(self.report_service.report_data)
 
 
 class TestEfficiencyAnalyzer(BaseTest):
