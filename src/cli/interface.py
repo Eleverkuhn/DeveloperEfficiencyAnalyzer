@@ -55,7 +55,7 @@ class ParserConfig:
 
     def _add_report_flag(self) -> None:
         arg = "--report"
-        help_msg = "Report title"
+        help_msg = "Supported report types: 'performance'"
         self.parser.add_argument(arg, required=True, type=str, help=help_msg)
 
 
@@ -79,6 +79,8 @@ class FilesInputHandler:
 class FilesInputValidator:
     def __init__(self, files: list[str]) -> None:
         self.files = files
+        print(self.files)
+        # LoggingConfig().logger.debug(self.files)
 
     @property
     def check_is_empty(self) -> bool:
@@ -104,18 +106,15 @@ class FileNameValidator:
 
     def __init__(self, file_name: str) -> None:
         self.file_name = file_name
-        self.base_dir = config.BASE_DIR.parent
 
     @property
     def current_dir(self) -> Path:
         current_dir = Path.cwd()
-        LoggingConfig().logger.debug(current_dir)
         return current_dir
 
     @property
     def file(self) -> Path:
-        file = self.base_dir.joinpath(self.file_name)
-        LoggingConfig().logger.debug(file)
+        file = self.current_dir.joinpath(self.file_name)
         return file
 
     @property
