@@ -7,6 +7,8 @@ import pytest
 from logger.setup import LoggingConfig
 import exc
 from cli.parser import InputParser, FilesInputValidator
+from cli.output_handler import Output
+from service.report import ReportContent, Report
 
 
 @pytest.fixture
@@ -83,3 +85,18 @@ class TestFilesInputValidator:
         open(test_file, "a").close()
         FilesInputValidator(test_file).validate()
         os.remove(test_file)
+
+
+class TestOutput:  # REF: remove
+    def test_print_report_works_as_expected(
+            self, report_exec_expected_result: ReportContent
+    ) -> None:
+        report = Report(title="", content=report_exec_expected_result)
+        cli_output = Output(report).print_report()
+        LoggingConfig().logger.debug(type(cli_output))
+
+        # assert "position" in cli_output
+        # assert "performance" in cli_output
+        for position, performance_score in report_exec_expected_result.items():
+            assert position in cli_output
+            assert str(performance_score) in cli_output

@@ -6,6 +6,7 @@ import pytest
 
 import config
 from utils import FileCopier, TestCopy
+from service.report import ReportContent
 from service.analyzer import PerformanceCalculator, ReportData
 
 
@@ -50,3 +51,18 @@ def report_data(test_file: Path) -> ReportData:
         }
     }
     return expected_result[test_file.stem]
+
+
+@pytest.fixture
+def report_exec_expected_result() -> ReportContent:
+    expected_result = {
+        "Mobile Developer": Decimal("4.60"),
+        "Backend Developer": Decimal("4.83"),
+        "DevOps Engineer": Decimal("4.8"),
+        "Frontend Developer": Decimal("4.65"),
+        "Data Engineer": Decimal("4.7"),
+        "QA Engineer": Decimal("4.50"),
+        "Data Scientist": Decimal("4.65"),
+        "Fullstack Developer": Decimal("4.7")
+    }
+    return expected_result

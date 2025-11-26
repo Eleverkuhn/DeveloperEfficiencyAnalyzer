@@ -5,7 +5,7 @@ from pathlib import Path
 
 class LoggingConfig:
     path = Path("logger/logging_config.json")
-    logger_name = "pomfrey"
+    logger_name = "DeveloperEfficiencyAnalyzer"
 
     @property
     def logger(self) -> Logger:

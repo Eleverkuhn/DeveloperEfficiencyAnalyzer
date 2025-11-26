@@ -29,7 +29,7 @@ class EfficiencyAnalyzer:
 
 
 class PerformanceCalculator:
-    precision = Decimal("0.01")
+    precision = Decimal("0.00")
 
     def __init__(self, performance_score: Decimal, occurrence: int = 1) -> None:
         self.performance_score = performance_score

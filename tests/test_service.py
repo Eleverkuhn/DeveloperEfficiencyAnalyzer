@@ -91,21 +91,6 @@ def construct_data_expected_result() -> ReportData:
     return expected_result
 
 
-@pytest.fixture
-def exec_expected_result() -> ReportContent:
-    expected_result = {
-        "Mobile Developer": Decimal("4.60"),
-        "Backend Developer": Decimal("4.83"),
-        "DevOps Engineer": Decimal("4.8"),
-        "Frontend Developer": Decimal("4.65"),
-        "Data Engineer": Decimal("4.7"),
-        "QA Engineer": Decimal("4.50"),
-        "Data Scientist": Decimal("4.65"),
-        "Fullstack Developer": Decimal("4.7")
-    }
-    return expected_result
-
-
 class TestReport:
     @pytest.fixture(autouse=True)
     def setup(self, test_data: list[Path]) -> None:
@@ -113,10 +98,10 @@ class TestReport:
 
     def test_exec_creates_report_object_with_valid_content(
             self,
-            exec_expected_result: ReportContent
+            report_exec_expected_result: ReportContent
     ) -> None:
         report = self.report_service.exec()
-        assert report.content == exec_expected_result
+        assert report.content == report_exec_expected_result
         LoggingConfig().logger.debug(report.content)
 
     def test_construct_data_constructs_valid_report_content_for_multiple_files(
