@@ -1,13 +1,11 @@
 import sys
 import os
-from pathlib import Path
 
 import pytest
 
 from logger.setup import LoggingConfig
 import exc
-from cli.parser import InputParser, FilesInputValidator
-from cli.output_handler import Output
+from cli.interface import InputHandler, FilesInputValidator, OutputHandler
 from service.report import ReportContent, Report
 
 
@@ -38,10 +36,10 @@ def parse_files_input_expected_result(mock_file_name: str) -> list[str]:
     return expected_result
 
 
-class TestInputParser:
+class TestInputHandler:
     @pytest.fixture(autouse=True)
     def setup(self) -> None:
-        self.input_parser = InputParser()
+        self.input_parser = InputHandler()
 
     @pytest.mark.parametrize("mock_file_name", [4], indirect=True)
     def test_parse_files_output_matches_expected_result(
@@ -92,7 +90,7 @@ class TestOutput:  # REF: remove
             self, report_exec_expected_result: ReportContent
     ) -> None:
         report = Report(title="", content=report_exec_expected_result)
-        cli_output = Output(report).print_report()
+        cli_output = OutputHandler(report).print_report()
         LoggingConfig().logger.debug(type(cli_output))
 
         # assert "position" in cli_output
