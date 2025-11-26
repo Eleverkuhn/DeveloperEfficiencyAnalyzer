@@ -6,16 +6,26 @@ from prettytable import PrettyTable
 from logger.setup import LoggingConfig
 import config
 import exc
-from service.report import Report
+from service.report import Report, ReportService
+
+
+class Interface:
+    @classmethod
+    def create_report(cls) -> PrettyTable:
+        files, report_title = InputHandler().exec()
+        report = ReportService(files, report_title).exec()
+        output = OutputHandler(report).print_report()
+        return output
 
 
 class InputHandler:
     def __init__(self) -> None:
         self.parser_config = ParserConfig()
 
-    def exec(self) -> None:
+    def exec(self) -> tuple[list[Path], str]:
         args = self.parser_config.parser.parse_args()
         files = self.parse_files_input(args.files)
+        return files, args.report
 
     def parse_files_input(self, files_input: str) -> list[Path]:
         file_names = files_input.split()
@@ -95,7 +105,7 @@ class OutputHandler:
     def __init__(self, report: Report) -> None:
         self.report = report
 
-    def print_report(self) -> str:
+    def print_report(self) -> PrettyTable:
         table = PrettyTable()
         table.field_names = ["", "position", "performance"]
         table.add_rows(self.construct_output())
