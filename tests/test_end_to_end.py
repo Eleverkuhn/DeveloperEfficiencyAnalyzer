@@ -2,7 +2,6 @@ import sys
 
 import pytest
 
-from logger.setup import LoggingConfig
 import config
 from utils import get_all_files
 from main import app
@@ -62,7 +61,6 @@ def sys_args(request: pytest.FixtureRequest) -> list[str]:
 
 @pytest.fixture
 def expected_output(request: pytest.FixtureRequest) -> list[str]:
-    LoggingConfig().logger.debug(request.param)
     return request.param
 
 
@@ -79,7 +77,6 @@ class TestEndToEnd:
             sys_args: list[str],
             expected_output: list[list[str]]
     ) -> None:
-        LoggingConfig().logger.debug(expected_output)
         monkeypatch.setattr(sys, "argv", sys_args)
         app()
         output = capsys.readouterr().out

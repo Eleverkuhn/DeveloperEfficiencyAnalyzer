@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from logger.setup import LoggingConfig
 import config
 from utils import BaseTest, FileCopier
 from service.report import PerformanceReport, ReportContent
@@ -102,7 +101,6 @@ class TestPerformanceReport:
     ) -> None:
         report_content = self.report_service.exec()
         assert report_content == report_exec_expected_result
-        LoggingConfig().logger.debug(report_content)
 
     def test_construct_data_constructs_valid_report_content_for_multiple_files(
             self,
@@ -114,7 +112,6 @@ class TestPerformanceReport:
             expected = construct_data_expected_result[key]
             assert result.performance_score == expected.performance_score
             assert result.occurrence == expected.occurrence
-        LoggingConfig().logger.debug(self.report_service.report_data)
 
 
 class TestEfficiencyAnalyzer(BaseTest):

@@ -3,7 +3,6 @@ from pathlib import Path
 
 from prettytable import PrettyTable
 
-from logger.setup import LoggingConfig
 import config
 import exc
 from service.report import ReportContent, ReportService
@@ -87,7 +86,6 @@ class FilesInputHandler:
 class FilesInputValidator:
     def __init__(self, files: list[str]) -> None:
         self.files = files
-        print(self.files)
 
     @property
     def check_is_empty(self) -> bool:
@@ -191,5 +189,4 @@ class OutputHandler:
             for number, (position, performance_score)
             in enumerate(self.report_content.items(), start=1)
         ]
-        LoggingConfig().logger.debug(output)
         return output
