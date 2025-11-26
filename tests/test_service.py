@@ -94,15 +94,15 @@ def construct_data_expected_result() -> ReportData:
 class TestReport:
     @pytest.fixture(autouse=True)
     def setup(self, test_data: list[Path]) -> None:
-        self.report_service = ReportService(test_data, "performance")
+        self.report_service = ReportService(test_data)
 
     def test_exec_creates_report_object_with_valid_content(
             self,
             report_exec_expected_result: ReportContent
     ) -> None:
-        report = self.report_service.exec()
-        assert report.content == report_exec_expected_result
-        LoggingConfig().logger.debug(report.content)
+        report_content = self.report_service.exec()
+        assert report_content == report_exec_expected_result
+        LoggingConfig().logger.debug(report_content)
 
     def test_construct_data_constructs_valid_report_content_for_multiple_files(
             self,

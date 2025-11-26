@@ -6,14 +6,14 @@ from prettytable import PrettyTable
 from logger.setup import LoggingConfig
 import config
 import exc
-from service.report import Report, ReportService
+from service.report import ReportContent, ReportService
 
 
 class Interface:
     @classmethod
     def create_report(cls) -> PrettyTable:
-        files, report_title = InputHandler().exec()
-        report = ReportService(files, report_title).exec()
+        files = InputHandler().exec()
+        report = ReportService(files).exec()
         output = OutputHandler(report).print_report()
         return output
 
@@ -22,10 +22,10 @@ class InputHandler:
     def __init__(self) -> None:
         self.parser_config = ParserConfig()
 
-    def exec(self) -> tuple[list[Path], str]:
+    def exec(self) -> list[Path]:
         args = self.parser_config.parser.parse_args()
         files = self.parse_files_input(args.files)
-        return files, args.report
+        return files
 
     def parse_files_input(self, files_input: str) -> list[Path]:
         file_names = files_input.split()
@@ -102,8 +102,8 @@ class FilesInputValidator:
 
 
 class OutputHandler:
-    def __init__(self, report: Report) -> None:
-        self.report = report
+    def __init__(self, report_content: ReportContent) -> None:
+        self.report_content = report_content
 
     def print_report(self) -> PrettyTable:
         table = PrettyTable()
@@ -115,7 +115,7 @@ class OutputHandler:
         output = [
             [number, position, f"{performance_score:.2f}"]
             for number, (position, performance_score)
-            in enumerate(self.report.content.items(), start=1)
+            in enumerate(self.report_content.items(), start=1)
         ]
         LoggingConfig().logger.debug(output)
         return output

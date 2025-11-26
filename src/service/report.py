@@ -8,23 +8,15 @@ from data.file_reader import CSVReader, ReportDataConstructor
 type ReportContent = dict[str, Decimal]
 
 
-@dataclass
-class Report:
-    title: str
-    content: ReportContent
-
-
 class ReportService:
-    def __init__(self, files: list[Path], report_title: str) -> None:
+    def __init__(self, files: list[Path]) -> None:
         self.files = files
-        self.report_title = report_title
         self.report_data = {}
 
-    def exec(self) -> Report:
+    def exec(self) -> ReportContent:
         self.consturct_data()
         report_content = EfficiencyAnalyzer(self.report_data).exec()
-        report = Report(self.report_title, report_content)
-        return report
+        return report_content
 
     def consturct_data(self) -> None:
         for file in self.files:

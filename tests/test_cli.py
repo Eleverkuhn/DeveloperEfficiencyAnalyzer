@@ -6,7 +6,7 @@ import pytest
 from logger.setup import LoggingConfig
 import exc
 from cli.interface import InputHandler, FilesInputValidator, OutputHandler
-from service.report import ReportContent, Report
+from service.report import ReportContent
 
 
 @pytest.fixture
@@ -89,8 +89,9 @@ class TestOutput:  # REF: remove
     def test_print_report_works_as_expected(
             self, report_exec_expected_result: ReportContent
     ) -> None:
-        report = Report(title="", content=report_exec_expected_result)
-        cli_output = OutputHandler(report).print_report()
+        # report = Report(title="", content=report_exec_expected_result)
+        output_handler = OutputHandler(report_exec_expected_result)
+        cli_output = output_handler.print_report()
         LoggingConfig().logger.debug(type(cli_output))
 
         # assert "position" in cli_output
