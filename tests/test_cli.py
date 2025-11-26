@@ -5,7 +5,9 @@ import pytest
 
 from logger.setup import LoggingConfig
 import exc
-from cli.interface import InputHandler, FilesInputValidator, OutputHandler
+from cli.interface import (
+    InputHandler, FilesInputValidator, ReportInputValidator, OutputHandler
+)
 from service.report import ReportContent
 
 
@@ -23,9 +25,25 @@ def mock_file_name(request: pytest.FixtureRequest) -> str:
 
 
 @pytest.fixture
-def mock_sys_args(mock_file_name: str) -> list[str]:
+def mock_report_title(request: pytest.FixtureRequest) -> str:
+    report_titles = [
+        "wrong",
+        "PeRfOrmAnCe",
+        "Performance",
+        "performance"
+    ]
+    mock_report_title = report_titles[request.param]
+    return mock_report_title
+
+
+@pytest.fixture
+def mock_sys_args(mock_file_name: str, mock_report_title: str) -> list[str]:
     sys_args = [
-        "mockprogramm", "--files", mock_file_name, "--report", "report"
+        "mockprogramm",
+        "--files",
+        mock_file_name,
+        "--report",
+        mock_report_title
     ]
     return sys_args
 
@@ -42,6 +60,7 @@ class TestInputHandler:
         self.input_parser = InputHandler()
 
     @pytest.mark.parametrize("mock_file_name", [4], indirect=True)
+    @pytest.mark.parametrize("mock_report_title", [3], indirect=True)
     def test_parse_files_output_matches_expected_result(
             self,
             monkeypatch,
@@ -83,6 +102,39 @@ class TestFilesInputValidator:
         open(test_file, "a").close()
         FilesInputValidator(test_file).validate()
         os.remove(test_file)
+
+
+class TestReportInputValidator:
+    @pytest.fixture(autouse=True)
+    def setup(self) -> None:
+        self.expected_output = "performance"
+
+    @pytest.mark.parametrize("mock_report_title", [0], indirect=True)
+    def test_validate_raises_type_not_supported_for_incorrect_input(
+            self, mock_report_title: str
+    ) -> None:
+        with pytest.raises(exc.ReportTypeNotSupported):
+            self._validate(mock_report_title)
+
+    @pytest.mark.parametrize("mock_report_title", [1], indirect=True)
+    def test_validation_passes_for_correct_input_with_missmatched_case(
+            self, mock_report_title: str
+    ) -> None:
+        self._validation_passes(mock_report_title)
+
+    @pytest.mark.parametrize("mock_report_title", [2], indirect=True)
+    def test_validation_passses_with_correct_input(
+            self, mock_report_title: str
+    ) -> None:
+        self._validation_passes(mock_report_title)
+
+    def _validation_passes(self, mock_report_title: str) -> None:
+        report_title = self._validate(mock_report_title)
+        assert report_title == self.expected_output
+
+    def _validate(self, mock_report_title: str) -> str:
+        report_title = ReportInputValidator(mock_report_title).validate()
+        return report_title
 
 
 class TestOutput:  # REF: remove

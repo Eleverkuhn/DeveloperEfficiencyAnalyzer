@@ -25,20 +25,25 @@ class InputHandler:
     def exec(self) -> list[Path]:
         args = self.parser_config.parser.parse_args()
         files = self.parse_files_input(args.files)
+        self.parse_report_input(args.report)
         return files
 
     def parse_files_input(self, files_input: str) -> list[Path]:
         file_names = files_input.split()
-        files = self.validate_input(file_names)
+        files = self.validate_files_input(file_names)
         return files
 
-    def validate_input(self, file_names: list[str]) -> list[Path]:
+    def validate_files_input(self, file_names: list[str]) -> list[Path]:
         validated_file_pathes = [
             FilesInputValidator(file_name).validate()
             for file_name
             in file_names
         ]
         return validated_file_pathes
+
+    def parse_report_input(self, report_input: str) -> str:
+        report_title = ReportInputValidator(report_input).validate()
+        return report_title
 
 
 class ParserConfig:
@@ -99,6 +104,22 @@ class FilesInputValidator:
         if not self.check_file_exists:
             raise exc.FileDoesNotExist()
         return self.file
+
+
+class ReportInputValidator:
+    expected_input = ["performance"]
+
+    def __init__(self, report_title: str) -> None:
+        self.report_title = report_title.lower()
+
+    @property
+    def report_type_is_supported(self) -> bool:
+        return self.report_title in self.expected_input
+
+    def validate(self) -> str:
+        if not self.report_type_is_supported:
+            raise exc.ReportTypeNotSupported()
+        return self.report_title
 
 
 class OutputHandler:
