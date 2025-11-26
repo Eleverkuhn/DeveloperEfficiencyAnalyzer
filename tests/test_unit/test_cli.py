@@ -185,19 +185,3 @@ class TestReportInputValidator:
     def _validate(self, user_input: str) -> str:
         report_title = ReportInputValidator(user_input).validate()
         return report_title
-
-
-class TestOutput:  # REF: remove
-    def test_print_report_works_as_expected(
-            self, report_exec_expected_result: ReportContent
-    ) -> None:
-        # report = Report(title="", content=report_exec_expected_result)
-        output_handler = OutputHandler(report_exec_expected_result)
-        cli_output = output_handler.print_report()
-        LoggingConfig().logger.debug(type(cli_output))
-
-        # assert "position" in cli_output
-        # assert "performance" in cli_output
-        # for position, performance_score in report_exec_expected_result.items():
-        #     assert position in cli_output
-        #     assert str(performance_score) in cli_output

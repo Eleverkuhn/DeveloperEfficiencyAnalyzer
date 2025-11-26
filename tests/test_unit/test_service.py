@@ -64,7 +64,7 @@ def mean_precision_wrong_results() -> list[Decimal]:
 
 
 @pytest.fixture
-def test_data() -> list[Path]:  # REF: merge this with alike method in utils.py
+def test_data() -> list[Path]:
     files = [
         FileCopier(file).create_test_file()
         for file
