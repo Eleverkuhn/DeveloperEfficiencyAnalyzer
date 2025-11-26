@@ -35,7 +35,7 @@
 ---
 Clone repository
 ```bash
-https://github.com/Eleverkuhn/DeveloperEfficiencyAnalyzer
+git clone https://github.com/Eleverkuhn/DeveloperEfficiencyAnalyzer
 ```
 Create and activate virtual environment
 ```bash
