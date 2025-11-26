@@ -7,7 +7,7 @@ import pytest
 from logger.setup import LoggingConfig
 import config
 from utils import BaseTest, FileCopier
-from service.report import ReportService, ReportContent
+from service.report import PerformanceReport, ReportContent
 from service.analyzer import (
     ReportData, EfficiencyAnalyzer, PerformanceCalculator
 )
@@ -91,10 +91,10 @@ def construct_data_expected_result() -> ReportData:
     return expected_result
 
 
-class TestReport:
+class TestPerformanceReport:
     @pytest.fixture(autouse=True)
     def setup(self, test_data: list[Path]) -> None:
-        self.report_service = ReportService(test_data)
+        self.report_service = PerformanceReport(test_data)
 
     def test_exec_creates_report_object_with_valid_content(
             self,

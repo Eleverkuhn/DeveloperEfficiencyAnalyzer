@@ -1,4 +1,3 @@
-from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
@@ -9,6 +8,17 @@ type ReportContent = dict[str, Decimal]
 
 
 class ReportService:
+    def __init__(self, report_title: str, files: list[Path]) -> None:
+        self.report_title = report_title
+        self.files = files
+
+    def exec(self) -> ReportContent:
+        if self.report_title == "performance":
+            report = PerformanceReport(self.files).exec()
+        return report
+
+
+class PerformanceReport:
     def __init__(self, files: list[Path]) -> None:
         self.files = files
         self.report_data = {}

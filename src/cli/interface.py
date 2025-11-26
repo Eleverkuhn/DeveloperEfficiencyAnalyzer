@@ -8,16 +8,18 @@ import config
 import exc
 from service.report import ReportContent, ReportService
 
+type ValidatedInput = dict[str, list[str] | str]
+
 
 class Interface:
     @classmethod
     def create_report(cls) -> PrettyTable:
         try:
-            files = InputHandler().exec()
+            validated_input = InputHandler().exec()
         except ValueError as err:
             output = str(err)
         else:
-            report = ReportService(files).exec()
+            report = ReportService(**validated_input).exec()
             output = OutputHandler(report).print_report()
         return output
 
@@ -26,11 +28,17 @@ class InputHandler:
     def __init__(self) -> None:
         self.parser_config = ParserConfig()
 
-    def exec(self) -> list[Path]:
+    def exec(self) -> ValidatedInput:
         args = self.parser_config.parser.parse_args()
-        files = FilesInputHandler(args.files).parse()
-        ReportInputHandler(args.report).parse()
-        return files
+        validated_input = self.get_validated_input(args)
+        return validated_input
+
+    def get_validated_input(self, args) -> ValidatedInput:
+        validated_input = {
+            "files": FilesInputHandler(args.files).parse(),
+            "report_title": ReportInputHandler(args.report).parse()
+        }
+        return validated_input
 
 
 class ParserConfig:
@@ -80,7 +88,6 @@ class FilesInputValidator:
     def __init__(self, files: list[str]) -> None:
         self.files = files
         print(self.files)
-        # LoggingConfig().logger.debug(self.files)
 
     @property
     def check_is_empty(self) -> bool:
@@ -153,7 +160,7 @@ class ReportInputHandler:
 
 
 class ReportInputValidator:
-    expected_input = ["performance"]
+    expected_input = config.SUPPORTED_REPORT_TYPES
 
     def __init__(self, report_title: str) -> None:
         self.report_title = report_title.lower()
