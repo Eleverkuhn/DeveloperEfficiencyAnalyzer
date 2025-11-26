@@ -8,5 +8,6 @@ across all positions
 """
 
 # Directories
-FILES_DIR = Path("src", "data", "csv_files")
+BASE_DIR = Path(__file__).parent
+FILES_DIR = BASE_DIR.joinpath("data", "csv_files")
 TEST_DATA_DIR = Path("tests")
