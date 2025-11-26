@@ -1,139 +1,189 @@
 import sys
-import os
+from pathlib import Path
 
 import pytest
 
 from logger.setup import LoggingConfig
 import exc
 from cli.interface import (
-    InputHandler, FilesInputValidator, ReportInputValidator, OutputHandler
+    Interface,
+    FilesInputHandler,
+    FilesInputValidator,
+    FileNameValidator,
+    ReportInputHandler,
+    ReportInputValidator,
+    OutputHandler
 )
 from service.report import ReportContent
 
-
-@pytest.fixture
-def mock_file_name(request: pytest.FixtureRequest) -> str:
-    file_names = [
-        "unexisting",
-        "multiple files",
-        "unmatched.py",
-        "matched.csv",
-        "correct.csv input.csv"
-    ]
-    mock_file_name = file_names[request.param]
-    return mock_file_name
+raises_incorrect_file_extension = ["invalid.cs", "invalid.csvv"]
+raises_file_does_not_exist = ["unexisting.csv", "employes1.csv"]
+valid_report_input = ["PerfOrMance", "Performance", "performance"]
+raises_value_error = ["unexisting.csv another.csv incorrect.cs"]
+empty_input = ["", " "]
+files_input_handler_test_data = [
+    "unexisting.csv another.csv incorrect.cs",
+    "              ",
+    "unexisting.csv"
+]
 
 
 @pytest.fixture
-def mock_report_title(request: pytest.FixtureRequest) -> str:
-    report_titles = [
-        "wrong",
-        "PeRfOrmAnCe",
-        "Performance",
-        "performance"
-    ]
-    mock_report_title = report_titles[request.param]
-    return mock_report_title
+def invalid_report_input() -> str:
+    return "invalid"
 
 
 @pytest.fixture
-def mock_sys_args(mock_file_name: str, mock_report_title: str) -> list[str]:
+def user_input(request: pytest.FixtureRequest) -> list[str]:
+    return request.param
+
+
+@pytest.fixture
+def exception(request: pytest.FixtureRequest) -> ValueError:
+    return request.param
+
+
+@pytest.fixture
+def mock_sys_args(user_input: str) -> list[str]:
     sys_args = [
         "mockprogramm",
         "--files",
-        mock_file_name,
+        user_input,
         "--report",
-        mock_report_title
+        "mock_report_title"
     ]
     return sys_args
 
 
 @pytest.fixture
-def parse_files_input_expected_result(mock_file_name: str) -> list[str]:
-    expected_result = mock_file_name.split()
-    return expected_result
+def test_file_with_parent_dir(test_file: Path) -> str:
+    file = str(test_file.parent / test_file.name)
+    return file
 
 
-class TestInputHandler:
-    @pytest.fixture(autouse=True)
-    def setup(self) -> None:
-        self.input_parser = InputHandler()
+@pytest.fixture
+def mock_sys_args_report(
+        invalid_report_input: str, test_file_with_parent_dir: str
+) -> list[str]:
+    sys_args = [
+        "mockprogramm",
+        "--files",
+        test_file_with_parent_dir,
+        "--report",
+        invalid_report_input,
+    ]
+    return sys_args
 
-    @pytest.mark.parametrize("mock_file_name", [4], indirect=True)
-    @pytest.mark.parametrize("mock_report_title", [3], indirect=True)
-    def test_parse_files_output_matches_expected_result(
+
+class TestInterface:
+    @pytest.mark.parametrize("user_input", empty_input, indirect=True)
+    def test_output_contains_empty_input_err_msg(
             self,
             monkeypatch,
             mock_sys_args: list[str],
-            parse_files_input_expected_result: list[str],
-            mock_file_name: str
     ) -> None:
-        for file in parse_files_input_expected_result:
-            open(file, "a").close()
-        monkeypatch.setattr(sys, "argv", mock_sys_args)
+        err = self._get_output_with_error_message(monkeypatch, mock_sys_args)
+        assert err == exc.EmptyInput.default_message
 
-        files = self.input_parser.parse_files_input(mock_file_name)
+    @pytest.mark.parametrize(
+        "user_input", raises_incorrect_file_extension, indirect=True
+    )
+    def test_output_contains_incorrect_file_extension_err_msg(
+            self, monkeypatch, mock_sys_args: list[str]
+    ) -> None:
+        err = self._get_output_with_error_message(monkeypatch, mock_sys_args)
+        assert err == exc.IncorrectFileExtension.default_message
 
-        assertion_data = zip(files, parse_files_input_expected_result)
-        for file, expected_file_name in assertion_data:
-            assert file.name == expected_file_name
+    @pytest.mark.parametrize(
+        "user_input", raises_file_does_not_exist, indirect=True
+    )
+    def test_output_contains_file_does_not_exist_err_msg(
+            self, monkeypatch, mock_sys_args: list[str], user_input: str
+    ) -> None:
+        err = self._get_output_with_error_message(monkeypatch, mock_sys_args)
+        assert err == str(exc.FileDoesNotExist(user_input))
 
-        for file in parse_files_input_expected_result:
-            os.remove(file)
+    @pytest.mark.parametrize("original_file", ["employees1.csv"], indirect=True)
+    def test_output_contains_report_type_not_supported_err_msg(
+            self, monkeypatch, mock_sys_args_report: list[str]
+    ) -> None:
+        err = self._get_output_with_error_message(
+            monkeypatch, mock_sys_args_report
+        )
+        assert err == exc.ReportTypeNotSupported.default_message
+
+    def _get_output_with_error_message(
+            self, monkeypatch, sys_args: list[str]
+    ) -> ValueError:
+        monkeypatch.setattr(sys, "argv", sys_args)
+        err = Interface.create_report()
+        return err
+
+
+class TestFilesInputHandler:
+    @pytest.mark.parametrize(
+        "user_input", files_input_handler_test_data, indirect=True
+    )
+    def test_raises_value_error_for_invalid_input(
+            self, user_input: str
+    ) -> None:
+        with pytest.raises(ValueError):
+            FilesInputHandler(user_input).parse()
 
 
 class TestFilesInputValidator:
-    @pytest.mark.parametrize("mock_file_name", [0], indirect=True)
+    def test_validate_raises_empty_input_for_empty_input(self) -> None:
+        with pytest.raises(exc.EmptyInput):
+            FilesInputValidator(empty_input).validate()
+
+
+class TestFileNameValidator:
+    def test_validate_raises_empty_input_error_for_empty_string(self) -> None:
+        empty_input = files_input_handler_test_data[1]
+        with pytest.raises(exc.EmptyInput):
+            FileNameValidator(empty_input).validate()
+
     def test_validate_raises_incorrect_file_extension(
-            self, mock_file_name: str
+            self, invalid_report_input: str
     ) -> None:
         with pytest.raises(exc.IncorrectFileExtension):
-            FilesInputValidator(mock_file_name).validate()
+            FileNameValidator(invalid_report_input).validate()
 
-    @pytest.mark.parametrize("mock_file_name", [3], indirect=True)
-    def test_validate_raises_file_does_not_exist(
-            self, mock_file_name: str
-    ) -> None:
+    def test_validate_raises_file_does_not_exist(self) -> None:
+        unexisting_file = files_input_handler_test_data[2]
         with pytest.raises(exc.FileDoesNotExist):
-            FilesInputValidator(mock_file_name).validate()
+            FileNameValidator(unexisting_file).validate()
 
-    def test_validation_passes_for_correct_input(self) -> None:
-        test_file = "test.csv"
-        open(test_file, "a").close()
-        FilesInputValidator(test_file).validate()
-        os.remove(test_file)
+    @pytest.mark.parametrize("original_file", ["employees1.csv"], indirect=True)
+    def test_validation_passes_for_correct_input(
+            self, test_file_with_parent_dir: str
+    ) -> None:
+        test_file_with_dir = test_file_with_parent_dir
+        FileNameValidator(test_file_with_dir).validate()
+
+
+class TestReportInputHandler:
+    def test_raises_validation_error_for_unsupported_report_type(
+            self, invalid_report_input: str
+    ) -> None:
+        with pytest.raises(ValueError):
+            ReportInputHandler(invalid_report_input).parse()
 
 
 class TestReportInputValidator:
-    @pytest.fixture(autouse=True)
-    def setup(self) -> None:
-        self.expected_output = "performance"
-
-    @pytest.mark.parametrize("mock_report_title", [0], indirect=True)
     def test_validate_raises_type_not_supported_for_incorrect_input(
-            self, mock_report_title: str
+            self, invalid_report_input: str
     ) -> None:
         with pytest.raises(exc.ReportTypeNotSupported):
-            self._validate(mock_report_title)
+            self._validate(invalid_report_input)
 
-    @pytest.mark.parametrize("mock_report_title", [1], indirect=True)
-    def test_validation_passes_for_correct_input_with_missmatched_case(
-            self, mock_report_title: str
-    ) -> None:
-        self._validation_passes(mock_report_title)
+    @pytest.mark.parametrize("user_input", valid_report_input, indirect=True)
+    def test_validation_passes(self, user_input: str) -> None:
+        report_title = self._validate(user_input)
+        assert report_title == "performance"
 
-    @pytest.mark.parametrize("mock_report_title", [2], indirect=True)
-    def test_validation_passses_with_correct_input(
-            self, mock_report_title: str
-    ) -> None:
-        self._validation_passes(mock_report_title)
-
-    def _validation_passes(self, mock_report_title: str) -> None:
-        report_title = self._validate(mock_report_title)
-        assert report_title == self.expected_output
-
-    def _validate(self, mock_report_title: str) -> str:
-        report_title = ReportInputValidator(mock_report_title).validate()
+    def _validate(self, user_input: str) -> str:
+        report_title = ReportInputValidator(user_input).validate()
         return report_title
 
 
