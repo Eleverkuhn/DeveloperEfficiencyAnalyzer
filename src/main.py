@@ -1,5 +1,3 @@
-from prettytable import PrettyTable
-
 from cli.interface import Interface
 
 
