@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 
-from logger.setup import LoggingConfig
 import exc
 from cli.interface import (
     Interface,
@@ -12,9 +11,7 @@ from cli.interface import (
     FileNameValidator,
     ReportInputHandler,
     ReportInputValidator,
-    OutputHandler
 )
-from service.report import ReportContent
 
 raises_incorrect_file_extension = ["invalid.cs", "invalid.csvv"]
 raises_file_does_not_exist = ["unexisting.csv", "employes1.csv"]
